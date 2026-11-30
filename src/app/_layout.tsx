@@ -1,18 +1,53 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { useEffect } from "react";
+import { OfflineIndicator } from "@/components/OfflineIndicator";
+import { readLocalData } from "@/services/localCache";
+import { readSession } from "@/services/secureStorage";
+import { useAppStore } from "@/stores/appStore";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+export default function RootLayout() {
+  useEffect(() => {
+    let mounted = true;
 
-SplashScreen.preventAutoHideAsync();
+    void (async () => {
+      try {
+        const [session, cache] = await Promise.all([readSession(), readLocalData()]);
+        if (!mounted) return;
+        if (session) {
+          useAppStore.setState({
+            isAuthenticated: true,
+            userName: session.userName,
+            role: session.role as "Donatur" | "Penerima" | "Kurir",
+          });
+        }
+        if (cache) {
+          useAppStore.setState({
+            foods: cache.foods,
+            activities: cache.activities,
+          });
+        }
+      } catch {
+        // Demo data remains available as the graceful fallback.
+      }
+    })();
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <StatusBar style="dark" />
+      <OfflineIndicator />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: "#F7F8F2" },
+        }}
+      />
+    </SafeAreaProvider>
   );
 }

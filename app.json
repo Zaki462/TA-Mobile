@@ -32,6 +32,22 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "ZeroWaste menggunakan lokasi untuk menunjukkan makanan surplus terdekat.",
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ZeroWaste mengakses galeri hanya saat Anda memilih foto makanan.",
+          "cameraPermission": "ZeroWaste menggunakan kamera hanya saat Anda mengambil foto makanan.",
+          "microphonePermission": false
+        }
       ]
     ],
     "experiments": {

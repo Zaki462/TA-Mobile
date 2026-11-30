@@ -1,98 +1,118 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Colors } from "@/constants/colors";
+import { PrimaryButton } from "@/components/PrimaryButton";
+import { useAppStore } from "@/stores/appStore";
+import type { UserRole } from "@/types";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+const roles: UserRole[] = ["Donatur", "Penerima", "Kurir"];
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+export default function Index() {
+  const [selectedRole, setSelectedRole] = useState<UserRole>("Penerima");
+  const setRole = useAppStore((state) => state.setRole);
+
+  const continueToApp = () => {
+    setRole(selectedRole);
+    router.replace("/(tabs)/home");
+  };
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <SafeAreaView style={styles.safe}>
+      <ScrollView contentContainerStyle={styles.container}>
+        <View style={styles.visual}>
+          <Text style={styles.visualIcon}>ZW</Text>
+        </View>
+        <Text style={styles.eyebrow}>ZeroWaste</Text>
+        <Text style={styles.title}>Satu aksi kecil, dampak besar.</Text>
+        <Text style={styles.subtitle}>
+          Hubungkan kelebihan makanan dengan orang dan komunitas yang membutuhkannya.
+        </Text>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+        <Text style={styles.roleTitle}>Saya ingin bergabung sebagai</Text>
+        <View style={styles.roles}>
+          {roles.map((role) => (
+            <Pressable
+              key={role}
+              onPress={() => setSelectedRole(role)}
+              style={[
+                styles.role,
+                selectedRole === role && styles.roleSelected,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.roleText,
+                  selectedRole === role && styles.roleTextSelected,
+                ]}
+              >
+                {role}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <PrimaryButton label="Mulai Sekarang" onPress={continueToApp} />
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
+  safe: { flex: 1, backgroundColor: Colors.background },
+  container: { flexGrow: 1, justifyContent: "center", padding: 24 },
+  visual: {
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    alignSelf: "center",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: Colors.lightSage,
+    borderWidth: 12,
+    borderColor: Colors.surface,
   },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+  visualIcon: { color: Colors.primary, fontSize: 38, fontWeight: "900" },
+  eyebrow: {
+    marginTop: 24,
+    color: Colors.primary,
+    textAlign: "center",
+    fontWeight: "800",
   },
   title: {
-    textAlign: 'center',
+    marginTop: 8,
+    color: Colors.text,
+    fontSize: 32,
+    lineHeight: 40,
+    textAlign: "center",
+    fontWeight: "900",
   },
-  code: {
-    textTransform: 'uppercase',
+  subtitle: {
+    marginTop: 12,
+    color: Colors.textSecondary,
+    fontSize: 16,
+    lineHeight: 24,
+    textAlign: "center",
   },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+  roleTitle: {
+    marginTop: 28,
+    marginBottom: 10,
+    color: Colors.text,
+    fontWeight: "700",
   },
+  roles: { flexDirection: "row", gap: 8, marginBottom: 18 },
+  role: {
+    flex: 1,
+    minHeight: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    backgroundColor: Colors.surface,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  roleSelected: { borderColor: Colors.primary, backgroundColor: Colors.lightSage },
+  roleText: { color: Colors.textSecondary, fontSize: 13, fontWeight: "700" },
+  roleTextSelected: { color: Colors.primary },
 });
