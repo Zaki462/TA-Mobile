@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Platform } from "react-native";
 import * as Location from "expo-location";
 import { demoLocation } from "@/data/foods";
+import { useAppStore } from "@/stores/appStore";
 import type { Coordinates } from "@/types";
 
 export function useLocationTracking() {
@@ -18,7 +19,7 @@ export function useLocationTracking() {
       try {
         if (Platform.OS === "web") {
           if (mounted) {
-            setPermissionStatus("Lokasi demo");
+            setPermissionStatus("Lokasi default");
             setLoading(false);
           }
           return;
@@ -29,16 +30,17 @@ export function useLocationTracking() {
         setPermissionStatus(permission.status);
         if (permission.status !== "granted") {
           setLocation(demoLocation);
-          setError("Izin lokasi ditolak. Menggunakan lokasi demo Malang.");
+          setError("Izin lokasi ditolak. Menggunakan lokasi default Malang.");
           setLoading(false);
           return;
         }
 
         const current = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Balanced,
+          accuracy: Location.Accuracy.High,
         });
         if (!mounted) return;
         setLocation(current.coords);
+        useAppStore.getState().setLocation(current.coords);
         setLoading(false);
 
         subscriptionRef.current = await Location.watchPositionAsync(
@@ -48,7 +50,10 @@ export function useLocationTracking() {
             timeInterval: 5000,
           },
           (position) => {
-            if (mounted) setLocation(position.coords);
+            if (mounted) {
+              setLocation(position.coords);
+              useAppStore.getState().setLocation(position.coords);
+            }
           }
         );
       } catch (caught) {
@@ -57,7 +62,7 @@ export function useLocationTracking() {
           setError(
             caught instanceof Error
               ? caught.message
-              : "Lokasi tidak tersedia. Menggunakan lokasi demo."
+              : "Lokasi tidak tersedia. Menggunakan lokasi default Malang."
           );
           setLoading(false);
         }

@@ -1,4 +1,6 @@
-export type UserRole = "Donatur" | "Penerima" | "Kurir";
+export type SignupRole = "Donatur" | "Penerima" | "Kurir";
+export type UserRole = SignupRole | "Admin";
+export type VerificationStatus = "pending" | "verified" | "rejected";
 
 export type FoodCategory =
   | "Nasi"
@@ -11,6 +13,14 @@ export type FoodCategory =
 
 export type FoodStatus = "Tersedia" | "Dipesan" | "Diambil" | "Selesai";
 
+export type FoodRequestStatus =
+  | "pending"
+  | "approved"
+  | "pickup"
+  | "delivery"
+  | "completed"
+  | "cancelled";
+
 export type Coordinates = {
   latitude: number;
   longitude: number;
@@ -18,6 +28,7 @@ export type Coordinates = {
 
 export type FoodItem = {
   id: string;
+  donorId?: string;
   name: string;
   donor: string;
   category: FoodCategory;
@@ -31,6 +42,25 @@ export type FoodItem = {
   allergens: string[];
   status: FoodStatus;
   distanceKm: number;
+};
+
+export type FoodRequestItem = {
+  id: string;
+  foodId: string;
+  foodName: string;
+  foodImage?: string;
+  donorId?: string;
+  donorName?: string;
+  pickupLocation?: string;
+  pickupDeadline?: string;
+  coordinates?: Coordinates;
+  requesterId: string;
+  requesterName: string;
+  courierId: string | null;
+  portionsRequested: number;
+  notes: string | null;
+  status: FoodRequestStatus;
+  createdAt: string;
 };
 
 export type ActivityItem = {

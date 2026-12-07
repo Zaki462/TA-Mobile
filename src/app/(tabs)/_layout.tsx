@@ -1,73 +1,109 @@
 import { Tabs } from "expo-router";
-import { Text } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Clock, Home, MapPin, Search, User } from "lucide-react-native";
 import { Colors } from "@/constants/colors";
 
-function TabIcon({ label, focused }: { label: string; focused: boolean }) {
+function TabIcon({
+  icon: Icon,
+  focused,
+}: {
+  icon: typeof Home;
+  focused: boolean;
+}) {
   return (
-    <Text
-      style={{
-        color: focused ? Colors.primary : Colors.textSecondary,
-        fontSize: 12,
-        fontWeight: focused ? "800" : "600",
-      }}
-    >
-      {label}
-    </Text>
+    <View accessible={false} style={[styles.iconBox, focused && styles.iconBoxFocused]}>
+      <Icon
+        size={19}
+        color={focused ? Colors.text : Colors.textSecondary}
+        strokeWidth={focused ? 2.5 : 2}
+      />
+    </View>
   );
 }
 
 export default function TabLayout() {
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 8);
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: Colors.primary,
+        tabBarActiveTintColor: Colors.text,
         tabBarInactiveTintColor: Colors.textSecondary,
-        tabBarStyle: {
-          height: 72,
-          paddingTop: 8,
-          paddingBottom: 10,
-          backgroundColor: Colors.surface,
-          borderTopColor: Colors.border,
-        },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: "700" },
+        tabBarStyle: [
+          styles.tabBar,
+          { height: 64 + bottomInset, paddingBottom: bottomInset },
+        ],
+        tabBarLabelStyle: styles.label,
+        tabBarItemStyle: styles.item,
       }}
     >
       <Tabs.Screen
         name="home"
         options={{
-          title: "Home",
-          tabBarIcon: ({ focused }) => <TabIcon label="Beranda" focused={focused} />,
+          title: "Beranda",
+          tabBarAccessibilityLabel: "Beranda",
+          tabBarIcon: ({ focused }) => <TabIcon icon={Home} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="explore"
         options={{
-          title: "Explore",
-          tabBarIcon: ({ focused }) => <TabIcon label="Cari" focused={focused} />,
+          title: "Cari",
+          tabBarAccessibilityLabel: "Cari donasi",
+          tabBarIcon: ({ focused }) => <TabIcon icon={Search} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="map"
         options={{
-          title: "Map",
-          tabBarIcon: ({ focused }) => <TabIcon label="Peta" focused={focused} />,
+          title: "Peta",
+          tabBarAccessibilityLabel: "Peta donasi",
+          tabBarIcon: ({ focused }) => <TabIcon icon={MapPin} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="activity"
         options={{
-          title: "Activity",
-          tabBarIcon: ({ focused }) => <TabIcon label="Aktivitas" focused={focused} />,
+          title: "Aktivitas",
+          tabBarAccessibilityLabel: "Aktivitas",
+          tabBarIcon: ({ focused }) => <TabIcon icon={Clock} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
-          title: "Profile",
-          tabBarIcon: ({ focused }) => <TabIcon label="Profil" focused={focused} />,
+          title: "Profil",
+          tabBarAccessibilityLabel: "Profil",
+          tabBarIcon: ({ focused }) => <TabIcon icon={User} focused={focused} />,
         }}
       />
     </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  tabBar: {
+    paddingTop: 8,
+    backgroundColor: Colors.surface,
+    borderTopColor: Colors.text,
+    borderTopWidth: 2,
+  },
+  item: { minHeight: 52 },
+  label: { fontSize: 10, fontWeight: "800", marginTop: 2 },
+  iconBox: {
+    width: 38,
+    height: 30,
+    borderRadius: 5,
+    borderWidth: 2,
+    borderColor: "transparent",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconBoxFocused: {
+    borderColor: Colors.text,
+    backgroundColor: Colors.secondary,
+  },
+});

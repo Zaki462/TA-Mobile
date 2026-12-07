@@ -23,6 +23,13 @@ In the output, you'll find options to open the app in a
 - [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
 - [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
 
+## Updating the Supabase database
+
+For a new Supabase project, run `supabase/schema.sql` in the SQL Editor. For an existing
+project, run `supabase/migrations/20261207000000_partial_portion_reservations.sql` exactly
+once before releasing the app update. It backfills portions already reserved by existing
+requests and updates the reservation and cancellation functions.
+
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
 ## Get a fresh project
